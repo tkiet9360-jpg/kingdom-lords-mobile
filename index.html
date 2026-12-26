@@ -35,10 +35,25 @@ else if(b.type==='mine'){wall(20,13,'#7e8981');roof(23,14,'#515f59');ctx.fillSty
 else{wall(22,15,'#b9a27c');roof(25,15,b.type==='barracks'?'#9d493d':b.type==='stable'?'#8c6741':'#536b8a');ctx.fillStyle='#574631';ctx.fillRect(a-6,bY-10,12,13);ctx.fillStyle='#e4ca86';ctx.fillRect(a-18,bY-12,5,6);ctx.fillRect(a+13,bY-12,5,6)}
 if(b.level>1){ctx.fillStyle='#ffe49a';ctx.font='bold 9px system-ui';ctx.textAlign='center';ctx.fillText('★'+b.level,a,bY-47)}
 if(selected===b){ctx.strokeStyle='#ffe9a1';ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(a,bY,31,13,0,0,7);ctx.stroke()}}
-function draw(){let w=canvas.clientWidth,h=canvas.clientHeight;if(!w||!h)return;ctx.save();ctx.translate(w/2+camera.x,h/2+camera.y);ctx.scale(camera.z,camera.z);ctx.translate(-w/2,-h/2);let g=ctx.createLinearGradient(0,0,0,h);g.addColorStop(0,'#a9c397');g.addColorStop(.65,'#78976c');g.addColorStop(1,'#486c50');ctx.fillStyle=g;ctx.fillRect(0,0,w,h);for(let y=-4;y<=4;y++)for(let x=-5;x<=5;x++)tile(x,y,(x+y)%2?'#78966b':'#84a272');
-ctx.strokeStyle='#6fb4bd';ctx.lineWidth=13;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(w*.08,h*.08);ctx.bezierCurveTo(w*.22,h*.12,w*.17,h*.28,w*.31,h*.35);ctx.stroke();ctx.strokeStyle='#bce4dc';ctx.lineWidth=2;ctx.stroke();
+function draw(){
+let w=canvas.clientWidth,h=canvas.clientHeight;if(!w||!h)return;
+ctx.save();ctx.translate(w/2+camera.x,h/2+camera.y);ctx.scale(camera.z,camera.z);ctx.translate(-w/2,-h/2);
+let sky=ctx.createLinearGradient(0,0,0,h);sky.addColorStop(0,'#b8d5ad');sky.addColorStop(.45,'#8eae7c');sky.addColorStop(1,'#496c50');ctx.fillStyle=sky;ctx.fillRect(0,0,w,h);
+// distant wooded hills
+for(let i=0;i<7;i++){let x=(i/6)*w;ctx.fillStyle=i%2?'#73956b':'#668a62';ctx.beginPath();ctx.moveTo(x-85,h*.43);ctx.quadraticCurveTo(x-15,h*.12,x+70,h*.4);ctx.quadraticCurveTo(x+115,h*.24,x+185,h*.45);ctx.lineTo(x+185,h*.62);ctx.lineTo(x-85,h*.62);ctx.fill()}
+// checkerless layered meadow tiles
+for(let y=-5;y<=5;y++)for(let x=-6;x<=6;x++){let [a,b]=iso(x,y);shape([[a,b-20],[a+37,b],[a,b+20],[a-37,b]],(x*7+y*11)%5===0?'#86a875':(x+y)%2?'#7f9f70':'#78996c','#91ad7b')}
+let [rx,ry]=iso(-3,-1);ctx.strokeStyle='#5e9da0';ctx.lineWidth=18;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(rx-65,ry-80);ctx.bezierCurveTo(rx+25,ry-40,rx-45,ry+25,rx+55,ry+65);ctx.stroke();ctx.strokeStyle='#b4d8c3';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(rx-65,ry-80);ctx.bezierCurveTo(rx+25,ry-40,rx-45,ry+25,rx+55,ry+65);ctx.stroke();
+// winding pale stone road
+let [px,py]=iso(0,3);ctx.strokeStyle='#b7ad89';ctx.lineWidth=13;ctx.beginPath();ctx.moveTo(px-170,py+30);ctx.bezierCurveTo(px-95,py-5,px-50,py+55,px+10,py+15);ctx.bezierCurveTo(px+75,py-20,px+130,py+38,px+185,py-4);ctx.stroke();ctx.strokeStyle='#d8caa0';ctx.lineWidth=2;ctx.stroke();
+// scattered grass, flowers and stones
+for(let i=0;i<85;i++){let x=((i*73+31)%Math.max(1,w)),y=((i*47+19)%Math.max(1,h));let col=['#52764c','#638650','#d6c47e','#9db77b'][i%4];ctx.fillStyle=col;ctx.globalAlpha=.62;ctx.beginPath();ctx.ellipse(x,y,1.5+(i%3),1+(i%2),i*.7,0,Math.PI*2);ctx.fill();ctx.globalAlpha=1}
 for(let i=0;i<18;i++){let x=i%6-4,y=Math.floor(i/6)-2;if(!s.buildings.some(b=>b.x===x&&b.y===y))tree(x,y,i%3)}
-[...s.buildings].sort((a,b)=>a.x+a.y-b.x-b.y).forEach(b=>{tile(b.x,b.y,'#79966b');house(b)});ctx.fillStyle='#f7eac5';ctx.font='bold 10px Georgia';ctx.textAlign='center';ctx.fillText('VƯƠNG QUỐC CỦA BẠN',w/2,h-12);ctx.restore()}
+// soft ambient cloud shadows
+ctx.fillStyle='#314e3a18';for(let i=0;i<5;i++){ctx.beginPath();ctx.ellipse(w*(.12+i*.19),h*(.2+(i%2)*.12),35,10,-.2,0,Math.PI*2);ctx.fill()}
+[...s.buildings].sort((a,b)=>a.x+a.y-b.x-b.y).forEach(b=>{tile(b.x,b.y,'#78996c');house(b)});
+ctx.fillStyle='#f8efcf';ctx.font='bold 10px Georgia';ctx.textAlign='center';ctx.shadowColor='#243b2c';ctx.shadowBlur=5;ctx.fillText('VƯƠNG QUỐC CỦA BẠN',w/2,h-12);ctx.shadowBlur=0;
+ctx.restore()}
 function buildMenu(){panel('<div class="head">XÂY DỰNG CÔNG TRÌNH<button id="x">✕</button></div><div class="grid">'+Object.entries(defs).filter(([k])=>k!=='castle').map(([k,v])=>'<div class="item"><b>'+v.name+'</b><small>'+v.desc+'<br>Chi phí: '+cost(v.cost)+'</small><button data-build="'+k+'">Xây dựng</button></div>').join('')+'</div>');$('x').onclick=close;document.querySelectorAll('[data-build]').forEach(b=>b.onclick=()=>build(b.dataset.build))}
 function build(k){let d=defs[k];if(!can(d.cost)){message('Không đủ tài nguyên.');return}let spot=null;for(let r=1;r<6&&!spot;r++)for(let y=-r;y<=r&&!spot;y++)for(let x=-r;x<=r;x++)if(Math.abs(x)+Math.abs(y)===r&&!s.buildings.some(b=>b.x===x&&b.y===y)){spot={x,y};break}if(!spot){message('Không còn đất trống.');return}pay(d.cost);s.buildings.push({type:k,...spot,level:1});xp(20);save();draw();buildMenu()}
 function showBuilding(b){selected=b;draw();let y=defs[b.type].yield;panel('<div class="head">'+defs[b.type].name.toUpperCase()+' · CẤP '+(b.level||1)+'<button id="x">✕</button></div><div class="note">'+defs[b.type].desc+(y?'<br>Sản lượng: '+Object.entries(y).map(([k,v])=>v*(b.level||1)+' '+k).join(', '):'')+'</div><div class="row"><button id="up">Nâng cấp · '+(70+(b.level||1)*35)+' vàng</button><button id="collect">Thu hoạch</button></div>');$('x').onclick=()=>{selected=null;close();draw()};$('up').onclick=()=>{let p=70+(b.level||1)*35;if(s.gold<p){message('Không đủ vàng.');return}s.gold-=p;b.level=(b.level||1)+1;xp(25);save();showBuilding(b)};$('collect').onclick=()=>{if(!y){message('Công trình này không có sản lượng trực tiếp.');return}Object.entries(y).forEach(([k,v])=>s[k]+=v*(b.level||1));save();message('Đã thu hoạch tài nguyên!')}}
