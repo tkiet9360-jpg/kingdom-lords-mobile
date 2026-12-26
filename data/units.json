@@ -1,0 +1,57 @@
+{
+  "units": [
+    {
+      "id": "militia",
+      "name": "Dân binh",
+      "role": "phòng thủ cơ bản",
+      "strengths": [],
+      "weaknesses": [
+        "cavalry"
+      ]
+    },
+    {
+      "id": "swordsman",
+      "name": "Kiếm sĩ",
+      "role": "bộ binh",
+      "strengths": [
+        "spearman"
+      ],
+      "weaknesses": [
+        "archer"
+      ]
+    },
+    {
+      "id": "spearman",
+      "name": "Lính giáo",
+      "role": "chống kỵ binh",
+      "strengths": [
+        "cavalry"
+      ],
+      "weaknesses": [
+        "swordsman"
+      ]
+    },
+    {
+      "id": "archer",
+      "name": "Cung thủ",
+      "role": "đánh xa",
+      "strengths": [
+        "swordsman"
+      ],
+      "weaknesses": [
+        "cavalry"
+      ]
+    },
+    {
+      "id": "cavalry",
+      "name": "Kỵ binh",
+      "role": "đột kích",
+      "strengths": [
+        "archer"
+      ],
+      "weaknesses": [
+        "spearman"
+      ]
+    }
+  ]
+}
