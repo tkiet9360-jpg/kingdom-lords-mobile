@@ -25,7 +25,7 @@ function shape(p,c,stroke){ctx.beginPath();p.forEach((v,i)=>i?ctx.lineTo(...v):c
 function tile(x,y,c){let [a,b]=iso(x,y);shape([[a,b-20],[a+37,b],[a,b+20],[a-37,b]],c,'#a5b582')}
 function tree(x,y,n){let [a,b]=iso(x,y);ctx.fillStyle='#70553a';ctx.fillRect(a-2,b-16,4,15);['#365f42','#4d7748','#71965a'].forEach((c,i)=>{ctx.fillStyle=c;ctx.beginPath();ctx.arc(a+(i-1)*5,b-23-i*2,9-i,0,7);ctx.fill()})}
 const buildingSprites={};
-const spriteFiles={castle:"./assets/buildings/castle.svg",farm:"./assets/buildings/farm.svg",house:"./assets/buildings/house.svg",market:"./assets/buildings/market.svg",fountain:"./assets/buildings/fountain.svg",pine:"./assets/nature/pine.svg",oak:"./assets/nature/oak.svg"};
+const spriteFiles={castle:"./assets/buildings/castle.svg",farm:"./assets/buildings/farm.svg",house:"./assets/buildings/house.svg",lumber:"./assets/buildings/lumber.svg",mine:"./assets/buildings/mine.svg",barracks:"./assets/buildings/barracks.svg",stable:"./assets/buildings/stable.svg",library:"./assets/buildings/library.svg",market:"./assets/buildings/market.svg",fountain:"./assets/buildings/fountain.svg",pine:"./assets/nature/pine.svg",oak:"./assets/nature/oak.svg"};
 Object.entries(spriteFiles).forEach(([key,url])=>{const img=new Image();img.onload=()=>{buildingSprites[key]=img;draw()};img.src=url});
 function house(b){
 let [a,bY]=iso(b.x,b.y);
@@ -33,7 +33,7 @@ const img=buildingSprites[b.type];
 if(img){
 ctx.save();
 ctx.fillStyle='#1c302b44';ctx.beginPath();ctx.ellipse(a,bY+5,b.type==='castle'?48:37,10,0,0,Math.PI*2);ctx.fill();
-const size={castle:[116,116],farm:[100,96],house:[88,82]}[b.type]||[90,85];
+const size={castle:[116,116],farm:[100,96],house:[88,82],lumber:[104,96],mine:[104,94],barracks:[108,98],stable:[108,98],library:[104,96]}[b.type]||[90,85];
 ctx.drawImage(img,a-size[0]/2,bY-size[1]+10,size[0],size[1]);
 if(b.level>1){ctx.fillStyle='#ffe49a';ctx.font='bold 10px system-ui';ctx.textAlign='center';ctx.fillText('★'+b.level,a,bY-size[1]-1)}
 if(selected===b){ctx.strokeStyle='#ffe9a1';ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(a,bY,42,14,0,0,Math.PI*2);ctx.stroke()}
