@@ -24,17 +24,30 @@ function iso(x,y){return [canvas.clientWidth*.5+(x-y)*37,canvas.clientHeight*.52
 function shape(p,c,stroke){ctx.beginPath();p.forEach((v,i)=>i?ctx.lineTo(...v):ctx.moveTo(...v));ctx.closePath();ctx.fillStyle=c;ctx.fill();if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=1;ctx.stroke()}}
 function tile(x,y,c){let [a,b]=iso(x,y);shape([[a,b-20],[a+37,b],[a,b+20],[a-37,b]],c,'#a5b582')}
 function tree(x,y,n){let [a,b]=iso(x,y);ctx.fillStyle='#70553a';ctx.fillRect(a-2,b-16,4,15);['#365f42','#4d7748','#71965a'].forEach((c,i)=>{ctx.fillStyle=c;ctx.beginPath();ctx.arc(a+(i-1)*5,b-23-i*2,9-i,0,7);ctx.fill()})}
-function house(b){let [a,bY]=iso(b.x,b.y);ctx.fillStyle='#1c302b55';ctx.beginPath();ctx.ellipse(a,bY+6,22,7,0,0,7);ctx.fill();
+const buildingSprites={};
+const spriteFiles={castle:"./assets/buildings/castle.svg",farm:"./assets/buildings/farm.svg",house:"./assets/buildings/house.svg"};
+Object.entries(spriteFiles).forEach(([key,url])=>{const img=new Image();img.onload=()=>{buildingSprites[key]=img;draw()};img.src=url});
+function house(b){
+let [a,bY]=iso(b.x,b.y);
+const img=buildingSprites[b.type];
+if(img){
+ctx.save();
+ctx.fillStyle='#1c302b44';ctx.beginPath();ctx.ellipse(a,bY+5,b.type==='castle'?48:37,10,0,0,Math.PI*2);ctx.fill();
+const size={castle:[116,116],farm:[100,96],house:[88,82]}[b.type]||[90,85];
+ctx.drawImage(img,a-size[0]/2,bY-size[1]+10,size[0],size[1]);
+if(b.level>1){ctx.fillStyle='#ffe49a';ctx.font='bold 10px system-ui';ctx.textAlign='center';ctx.fillText('★'+b.level,a,bY-size[1]-1)}
+if(selected===b){ctx.strokeStyle='#ffe9a1';ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(a,bY,42,14,0,0,Math.PI*2);ctx.stroke()}
+ctx.restore();return;
+}
+// Fallback for buildings that do not yet have dedicated artwork.
+ctx.fillStyle='#1c302b55';ctx.beginPath();ctx.ellipse(a,bY+6,22,7,0,0,7);ctx.fill();
 const wall=(w,h,c)=>shape([[a-w,bY-h],[a,bY-h-12],[a+w,bY-h],[a+w,bY+3],[a-w,bY+3]],c,'#5f4e39');
 const roof=(w,h,c)=>shape([[a-w-3,bY-h],[a,bY-h-18],[a+w+3,bY-h]],c,'#554034');
-if(b.type==='castle'){wall(23,27,'#b9a47d');roof(25,27,'#8e493c');ctx.fillStyle='#cdb990';ctx.fillRect(a-29,bY-34,9,36);ctx.fillRect(a+20,bY-34,9,36);ctx.fillStyle='#554431';ctx.fillRect(a-7,bY-19,14,22);ctx.fillStyle='#d9bd76';ctx.fillRect(a+25,bY-46,2,19);shape([[a+27,bY-45],[a+39,bY-41],[a+27,bY-36]],'#b74c3d')}
-else if(b.type==='farm'){wall(20,15,'#c9b58a');roof(23,15,'#a64e3c');ctx.fillStyle='#d8c178';for(let i=-2;i<=2;i++){ctx.strokeStyle='#d8c178';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(a+i*5,bY+6);ctx.lineTo(a+i*5-4,bY+16);ctx.stroke()}}
-else if(b.type==='house'){wall(17,13,'#d7c59d');roof(20,13,'#8f4c3c');ctx.fillStyle='#594832';ctx.fillRect(a-4,bY-7,8,10);ctx.fillStyle='#83b3a3';ctx.fillRect(a+7,bY-9,5,6)}
-else if(b.type==='lumber'){wall(21,15,'#a98b5c');roof(24,15,'#70533b');ctx.strokeStyle='#d7b777';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(a-22,bY+8);ctx.lineTo(a+18,bY+8);ctx.stroke()}
-else if(b.type==='mine'){wall(20,13,'#7e8981');roof(23,14,'#515f59');ctx.fillStyle='#25342e';ctx.beginPath();ctx.arc(a,bY,8,Math.PI,0);ctx.fill()}
-else{wall(22,15,'#b9a27c');roof(25,15,b.type==='barracks'?'#9d493d':b.type==='stable'?'#8c6741':'#536b8a');ctx.fillStyle='#574631';ctx.fillRect(a-6,bY-10,12,13);ctx.fillStyle='#e4ca86';ctx.fillRect(a-18,bY-12,5,6);ctx.fillRect(a+13,bY-12,5,6)}
-if(b.level>1){ctx.fillStyle='#ffe49a';ctx.font='bold 9px system-ui';ctx.textAlign='center';ctx.fillText('★'+b.level,a,bY-47)}
-if(selected===b){ctx.strokeStyle='#ffe9a1';ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(a,bY,31,13,0,0,7);ctx.stroke()}}
+if(b.type==='lumber'){wall(21,15,'#a98b5c');roof(24,15,'#70533b')}
+else if(b.type==='mine'){wall(20,13,'#7e8981');roof(23,14,'#515f59')}
+else{wall(22,15,'#b9a27c');roof(25,15,b.type==='barracks'?'#9d493d':b.type==='stable'?'#8c6741':'#536b8a')}
+if(selected===b){ctx.strokeStyle='#ffe9a1';ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(a,bY,31,13,0,0,7);ctx.stroke()}
+}
 function draw(){
 let w=canvas.clientWidth,h=canvas.clientHeight;if(!w||!h)return;
 ctx.save();ctx.translate(w/2+camera.x,h/2+camera.y);ctx.scale(camera.z,camera.z);ctx.translate(-w/2,-h/2);
