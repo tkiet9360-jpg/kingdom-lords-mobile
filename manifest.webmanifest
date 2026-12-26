@@ -1,0 +1,12 @@
+{
+  "name": "Kingdoms & Lords — Mobile Kingdoms",
+  "short_name": "Kingdoms & Lords",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "landscape",
+  "background_color": "#101b20",
+  "theme_color": "#101b20",
+  "description": "Xây dựng vương quốc, huấn luyện quân đội và chinh phục chiến dịch ngoại tuyến.",
+  "icons": []
+}
