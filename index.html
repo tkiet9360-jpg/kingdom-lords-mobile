@@ -33,7 +33,7 @@ const img=buildingSprites[b.type];
 if(img){
 ctx.save();
 ctx.fillStyle='#1c302b44';ctx.beginPath();ctx.ellipse(a,bY+5,b.type==='castle'?48:37,10,0,0,Math.PI*2);ctx.fill();
-const size={castle:[116,116],farm:[100,96],house:[88,82],lumber:[104,96],mine:[104,94],barracks:[108,98],stable:[108,98],library:[104,96]}[b.type]||[90,85];
+const size={castle:[154,154],farm:[132,126],house:[112,106],lumber:[132,122],mine:[130,120],barracks:[138,128],stable:[138,128],library:[132,126]}[b.type]||[100,94];
 ctx.drawImage(img,a-size[0]/2,bY-size[1]+10,size[0],size[1]);
 if(b.level>1){ctx.fillStyle='#ffe49a';ctx.font='bold 10px system-ui';ctx.textAlign='center';ctx.fillText('★'+b.level,a,bY-size[1]-1)}
 if(selected===b){ctx.strokeStyle='#ffe9a1';ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(a,bY,42,14,0,0,Math.PI*2);ctx.stroke()}
@@ -60,8 +60,20 @@ for(let y=-7;y<=7;y++)for(let x=-9;x<=9;x++){let [px,py]=iso(x,y);shape([[px,py-
 // yellow packed-earth paths: connected diagonals like the original settlement
 const paths=[[-2,0],[-1,0],[0,0],[1,0],[2,0],[-1,1],[0,1],[1,1],[2,1],[2,2],[3,2],[-2,-1],[-1,-1],[0,-1],[1,-1]];
 paths.forEach(([x,y])=>{let [px,py]=iso(x,y);shape([[px,py-20],[px+37,py],[px,py+20],[px-37,py]],'#d8bd78','#b99a5e');ctx.strokeStyle='#ead49b';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(px-23,py);ctx.lineTo(px+23,py);ctx.stroke()});
-// garden plots beside the farm
-for(let j=0;j<3;j++){let [px,py]=iso(-3+j*.55,2.2);shape([[px,py-9],[px+17,py],[px,py+9],[px-17,py]],j===1?'#876a3f':'#9c7946','#d1b77d');for(let k=-1;k<=1;k++){ctx.strokeStyle='#c4a16a';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(px-12,py+k*4);ctx.lineTo(px+12,py+k*4);ctx.stroke()}}
+// golden crop rows, fenced vegetable beds and a small livestock pen
+for(let j=0;j<4;j++){
+ let [px,py]=iso(-3.9+j*.62,2.25);
+ shape([[px,py-12],[px+24,py],[px,py+12],[px-24,py]],j%2?'#a17c43':'#87683d','#d5b77a');
+ for(let row=-2;row<=2;row++){
+  ctx.strokeStyle='#d7b76f';ctx.lineWidth=1.2;ctx.beginPath();ctx.moveTo(px-18,py+row*3);ctx.lineTo(px+18,py+row*3);ctx.stroke();
+  for(let col=0;col<5;col++){let xx=px-14+col*7,yy=py+row*3;ctx.strokeStyle='#d4b34e';ctx.lineWidth=1.7;ctx.beginPath();ctx.moveTo(xx,yy);ctx.lineTo(xx-2,yy-5);ctx.moveTo(xx,yy);ctx.lineTo(xx+2,yy-4);ctx.stroke()}
+ }
+}
+let [fx,fy]=iso(-4.4,3.15);
+ctx.strokeStyle='#805a35';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(fx-43,fy-8);ctx.lineTo(fx+42,fy+8);ctx.moveTo(fx-35,fy-19);ctx.lineTo(fx+50,fy-3);ctx.stroke();
+for(let i=0;i<8;i++){let xx=fx-38+i*11,yy=fy-15+i*2.7;ctx.beginPath();ctx.moveTo(xx,yy-8);ctx.lineTo(xx,yy+8);ctx.stroke()}
+function cow(x,y,flip){let [px,py]=iso(x,y);ctx.save();ctx.translate(px,py);if(flip)ctx.scale(-1,1);ctx.fillStyle='#f1e8d4';ctx.beginPath();ctx.ellipse(0,-5,8,5,0,0,Math.PI*2);ctx.fill();ctx.fillStyle='#654b3d';ctx.beginPath();ctx.ellipse(-3,-6,3,3,0,0,Math.PI*2);ctx.fill();ctx.beginPath();ctx.ellipse(7,-7,4,3,0,0,Math.PI*2);ctx.fill();ctx.fillStyle='#8d6844';ctx.fillRect(-5,-2,2,7);ctx.fillRect(4,-2,2,7);ctx.beginPath();ctx.arc(10,-7,3,0,Math.PI*2);ctx.fillStyle='#f0e2c8';ctx.fill();ctx.restore()}
+cow(-4.7,3.8,false);cow(-3.8,4.05,true);
 // stream and small pond at the edge
 let [sx,sy]=iso(-5,-2);ctx.strokeStyle='#568f9a';ctx.lineWidth=17;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(sx-20,sy-75);ctx.bezierCurveTo(sx+50,sy-30,sx-28,sy+26,sx+55,sy+70);ctx.stroke();ctx.strokeStyle='#a6d4ce';ctx.lineWidth=2;ctx.stroke();
 let [qx,qy]=iso(4,-2);ctx.fillStyle='#477f86';ctx.beginPath();ctx.ellipse(qx,qy,45,19,-.15,0,Math.PI*2);ctx.fill();ctx.strokeStyle='#b5d5bd';ctx.lineWidth=3;ctx.stroke();
@@ -102,6 +114,6 @@ canvas.addEventListener('pointerup',e=>{let moved=gesture&&gesture.moved;pointer
 $('zoomIn').onclick=()=>{camera.z=clamp(camera.z*1.18,.65,1.9);draw()};$('zoomOut').onclick=()=>{camera.z=clamp(camera.z/1.18,.65,1.9);draw()};$('zoomReset').onclick=()=>{camera={x:0,y:0,z:1};draw()};
 document.querySelectorAll('.nav').forEach(b=>b.onclick=()=>tabView(b.dataset.tab));
 function production(){s.buildings.forEach(b=>{let y=defs[b.type].yield;if(y)Object.entries(y).forEach(([k,v])=>s[k]+=Math.max(1,Math.floor(v/6))*(b.level||1))});save()}
-window.addEventListener('resize',resize);resize();stats();setInterval(production,60000);if('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
+window.addEventListener('resize',resize);resize();stats();setInterval(production,60000);setInterval(draw,420);if('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
 })();
 </script></body></html>
