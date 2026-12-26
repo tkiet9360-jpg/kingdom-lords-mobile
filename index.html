@@ -25,7 +25,7 @@ function shape(p,c,stroke){ctx.beginPath();p.forEach((v,i)=>i?ctx.lineTo(...v):c
 function tile(x,y,c){let [a,b]=iso(x,y);shape([[a,b-20],[a+37,b],[a,b+20],[a-37,b]],c,'#a5b582')}
 function tree(x,y,n){let [a,b]=iso(x,y);ctx.fillStyle='#70553a';ctx.fillRect(a-2,b-16,4,15);['#365f42','#4d7748','#71965a'].forEach((c,i)=>{ctx.fillStyle=c;ctx.beginPath();ctx.arc(a+(i-1)*5,b-23-i*2,9-i,0,7);ctx.fill()})}
 const buildingSprites={};
-const spriteFiles={castle:"./assets/buildings/castle.svg",farm:"./assets/buildings/farm.svg",house:"./assets/buildings/house.svg"};
+const spriteFiles={castle:"./assets/buildings/castle.svg",farm:"./assets/buildings/farm.svg",house:"./assets/buildings/house.svg",market:"./assets/buildings/market.svg",fountain:"./assets/buildings/fountain.svg",pine:"./assets/nature/pine.svg",oak:"./assets/nature/oak.svg"};
 Object.entries(spriteFiles).forEach(([key,url])=>{const img=new Image();img.onload=()=>{buildingSprites[key]=img;draw()};img.src=url});
 function house(b){
 let [a,bY]=iso(b.x,b.y);
@@ -51,22 +51,38 @@ if(selected===b){ctx.strokeStyle='#ffe9a1';ctx.lineWidth=2;ctx.beginPath();ctx.e
 function draw(){
 let w=canvas.clientWidth,h=canvas.clientHeight;if(!w||!h)return;
 ctx.save();ctx.translate(w/2+camera.x,h/2+camera.y);ctx.scale(camera.z,camera.z);ctx.translate(-w/2,-h/2);
-let sky=ctx.createLinearGradient(0,0,0,h);sky.addColorStop(0,'#b8d5ad');sky.addColorStop(.45,'#8eae7c');sky.addColorStop(1,'#496c50');ctx.fillStyle=sky;ctx.fillRect(0,0,w,h);
-// distant wooded hills
-for(let i=0;i<7;i++){let x=(i/6)*w;ctx.fillStyle=i%2?'#73956b':'#668a62';ctx.beginPath();ctx.moveTo(x-85,h*.43);ctx.quadraticCurveTo(x-15,h*.12,x+70,h*.4);ctx.quadraticCurveTo(x+115,h*.24,x+185,h*.45);ctx.lineTo(x+185,h*.62);ctx.lineTo(x-85,h*.62);ctx.fill()}
-// checkerless layered meadow tiles
-for(let y=-5;y<=5;y++)for(let x=-6;x<=6;x++){let [a,b]=iso(x,y);shape([[a,b-20],[a+37,b],[a,b+20],[a-37,b]],(x*7+y*11)%5===0?'#86a875':(x+y)%2?'#7f9f70':'#78996c','#91ad7b')}
-let [rx,ry]=iso(-3,-1);ctx.strokeStyle='#5e9da0';ctx.lineWidth=18;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(rx-65,ry-80);ctx.bezierCurveTo(rx+25,ry-40,rx-45,ry+25,rx+55,ry+65);ctx.stroke();ctx.strokeStyle='#b4d8c3';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(rx-65,ry-80);ctx.bezierCurveTo(rx+25,ry-40,rx-45,ry+25,rx+55,ry+65);ctx.stroke();
-// winding pale stone road
-let [px,py]=iso(0,3);ctx.strokeStyle='#b7ad89';ctx.lineWidth=13;ctx.beginPath();ctx.moveTo(px-170,py+30);ctx.bezierCurveTo(px-95,py-5,px-50,py+55,px+10,py+15);ctx.bezierCurveTo(px+75,py-20,px+130,py+38,px+185,py-4);ctx.stroke();ctx.strokeStyle='#d8caa0';ctx.lineWidth=2;ctx.stroke();
-// scattered grass, flowers and stones
-for(let i=0;i<85;i++){let x=((i*73+31)%Math.max(1,w)),y=((i*47+19)%Math.max(1,h));let col=['#52764c','#638650','#d6c47e','#9db77b'][i%4];ctx.fillStyle=col;ctx.globalAlpha=.62;ctx.beginPath();ctx.ellipse(x,y,1.5+(i%3),1+(i%2),i*.7,0,Math.PI*2);ctx.fill();ctx.globalAlpha=1}
-for(let i=0;i<18;i++){let x=i%6-4,y=Math.floor(i/6)-2;if(!s.buildings.some(b=>b.x===x&&b.y===y))tree(x,y,i%3)}
-// soft ambient cloud shadows
-ctx.fillStyle='#314e3a18';for(let i=0;i<5;i++){ctx.beginPath();ctx.ellipse(w*(.12+i*.19),h*(.2+(i%2)*.12),35,10,-.2,0,Math.PI*2);ctx.fill()}
-[...s.buildings].sort((a,b)=>a.x+a.y-b.x-b.y).forEach(b=>{tile(b.x,b.y,'#78996c');house(b)});
-ctx.fillStyle='#f8efcf';ctx.font='bold 10px Georgia';ctx.textAlign='center';ctx.shadowColor='#243b2c';ctx.shadowBlur=5;ctx.fillText('VƯƠNG QUỐC CỦA BẠN',w/2,h-12);ctx.shadowBlur=0;
-ctx.restore()}
+let sky=ctx.createLinearGradient(0,0,0,h);sky.addColorStop(0,'#b5d2a2');sky.addColorStop(.52,'#8eb36d');sky.addColorStop(1,'#568047');ctx.fillStyle=sky;ctx.fillRect(0,0,w,h);
+// distant tree line and rolling hills
+for(let i=0;i<8;i++){let x=i*w/7;ctx.fillStyle=i%2?'#668b54':'#789b60';ctx.beginPath();ctx.moveTo(x-90,h*.42);ctx.quadraticCurveTo(x-20,h*.13,x+65,h*.38);ctx.quadraticCurveTo(x+120,h*.19,x+195,h*.43);ctx.lineTo(x+195,h*.65);ctx.lineTo(x-90,h*.65);ctx.fill()}
+for(let i=0;i<75;i++){let x=(i*97+19)%w,y=(i*61+37)%(h*.8);ctx.fillStyle=['#477444','#67914e','#a5b96c','#d3c77d'][i%4];ctx.globalAlpha=.35;ctx.beginPath();ctx.ellipse(x,y,2+(i%4),1.5+(i%3),i*.5,0,Math.PI*2);ctx.fill();ctx.globalAlpha=1}
+// broad grass diamonds
+for(let y=-7;y<=7;y++)for(let x=-9;x<=9;x++){let [px,py]=iso(x,y);shape([[px,py-20],[px+37,py],[px,py+20],[px-37,py]],(x*3+y*5)%7===0?'#83a95f':(x+y)%2?'#79a252':'#80a85a','#92b36b')}
+// yellow packed-earth paths: connected diagonals like the original settlement
+const paths=[[-2,0],[-1,0],[0,0],[1,0],[2,0],[-1,1],[0,1],[1,1],[2,1],[2,2],[3,2],[-2,-1],[-1,-1],[0,-1],[1,-1]];
+paths.forEach(([x,y])=>{let [px,py]=iso(x,y);shape([[px,py-20],[px+37,py],[px,py+20],[px-37,py]],'#d8bd78','#b99a5e');ctx.strokeStyle='#ead49b';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(px-23,py);ctx.lineTo(px+23,py);ctx.stroke()});
+// garden plots beside the farm
+for(let j=0;j<3;j++){let [px,py]=iso(-3+j*.55,2.2);shape([[px,py-9],[px+17,py],[px,py+9],[px-17,py]],j===1?'#876a3f':'#9c7946','#d1b77d');for(let k=-1;k<=1;k++){ctx.strokeStyle='#c4a16a';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(px-12,py+k*4);ctx.lineTo(px+12,py+k*4);ctx.stroke()}}
+// stream and small pond at the edge
+let [sx,sy]=iso(-5,-2);ctx.strokeStyle='#568f9a';ctx.lineWidth=17;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(sx-20,sy-75);ctx.bezierCurveTo(sx+50,sy-30,sx-28,sy+26,sx+55,sy+70);ctx.stroke();ctx.strokeStyle='#a6d4ce';ctx.lineWidth=2;ctx.stroke();
+let [qx,qy]=iso(4,-2);ctx.fillStyle='#477f86';ctx.beginPath();ctx.ellipse(qx,qy,45,19,-.15,0,Math.PI*2);ctx.fill();ctx.strokeStyle='#b5d5bd';ctx.lineWidth=3;ctx.stroke();
+// forests at the far edge; use custom illustrated tree sprites
+for(let i=0;i<17;i++){let x=-7+(i%9),y=-4+Math.floor(i/9);let [px,py]=iso(x,y);let img=buildingSprites[i%4===0?'oak':'pine'];if(img)ctx.drawImage(img,px-27,py-70,54,78);else tree(x,y,i)}
+// scatter shrubs and flowers
+for(let i=0;i<26;i++){let x=-5+(i*7%11),y=-2+(i*3%8);let [px,py]=iso(x,y);ctx.fillStyle=i%3?'#477b42':'#d9c66e';ctx.beginPath();ctx.arc(px,py,2.2,0,Math.PI*2);ctx.fill()}
+// a small market and fountain enrich the settlement; decorative scenery
+function prop(key,x,y,width,height){let img=buildingSprites[key];if(!img)return;let [px,py]=iso(x,y);ctx.drawImage(img,px-width/2,py-height+7,width,height)}
+prop('market',-3,0,96,82);prop('fountain',3,-1,80,66);
+// place player-owned buildings in depth order
+[...s.buildings].sort((a,b)=>a.x+a.y-b.x-b.y).forEach(b=>{tile(b.x,b.y,'#83a65d');house(b)});
+// tiny villagers walking along the lanes
+function villager(x,y,color,phase){let [px,py]=iso(x,y);let bob=Math.sin(Date.now()/430+phase)*1.4;ctx.fillStyle='#27351f55';ctx.beginPath();ctx.ellipse(px,py+5,5,2,0,0,Math.PI*2);ctx.fill();ctx.fillStyle=color;ctx.fillRect(px-3,py-12+bob,6,9);ctx.fillStyle='#e5c49a';ctx.beginPath();ctx.arc(px,py-15+bob,3,0,Math.PI*2);ctx.fill();ctx.strokeStyle='#51402d';ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(px-2,py-4+bob);ctx.lineTo(px-3,py+1);ctx.moveTo(px+2,py-4+bob);ctx.lineTo(px+3,py+1);ctx.stroke()}
+villager(-2,1.5,'#9c493c',0);villager(1,-.5,'#355c86',2);villager(2,2,'#7a623b',4);
+// decorative royal pennants
+function pennant(x,y,color){let [px,py]=iso(x,y);ctx.strokeStyle='#684d30';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(px,py);ctx.lineTo(px,py-37);ctx.stroke();shape([[px,py-36],[px+15,py-32],[px,py-25]],color,'#f0d18a')}
+pennant(-1,-2,'#b43d34');pennant(2,-2,'#315d8d');
+ctx.fillStyle='#fff0c7';ctx.font='bold 10px Georgia';ctx.textAlign='center';ctx.shadowColor='#243b2c';ctx.shadowBlur=5;ctx.fillText('VƯƠNG QUỐC CỦA BẠN',w/2,h-12);ctx.shadowBlur=0;
+ctx.restore()
+}
 function buildMenu(){panel('<div class="head">XÂY DỰNG CÔNG TRÌNH<button id="x">✕</button></div><div class="grid">'+Object.entries(defs).filter(([k])=>k!=='castle').map(([k,v])=>'<div class="item"><b>'+v.name+'</b><small>'+v.desc+'<br>Chi phí: '+cost(v.cost)+'</small><button data-build="'+k+'">Xây dựng</button></div>').join('')+'</div>');$('x').onclick=close;document.querySelectorAll('[data-build]').forEach(b=>b.onclick=()=>build(b.dataset.build))}
 function build(k){let d=defs[k];if(!can(d.cost)){message('Không đủ tài nguyên.');return}let spot=null;for(let r=1;r<6&&!spot;r++)for(let y=-r;y<=r&&!spot;y++)for(let x=-r;x<=r;x++)if(Math.abs(x)+Math.abs(y)===r&&!s.buildings.some(b=>b.x===x&&b.y===y)){spot={x,y};break}if(!spot){message('Không còn đất trống.');return}pay(d.cost);s.buildings.push({type:k,...spot,level:1});xp(20);save();draw();buildMenu()}
 function showBuilding(b){selected=b;draw();let y=defs[b.type].yield;panel('<div class="head">'+defs[b.type].name.toUpperCase()+' · CẤP '+(b.level||1)+'<button id="x">✕</button></div><div class="note">'+defs[b.type].desc+(y?'<br>Sản lượng: '+Object.entries(y).map(([k,v])=>v*(b.level||1)+' '+k).join(', '):'')+'</div><div class="row"><button id="up">Nâng cấp · '+(70+(b.level||1)*35)+' vàng</button><button id="collect">Thu hoạch</button></div>');$('x').onclick=()=>{selected=null;close();draw()};$('up').onclick=()=>{let p=70+(b.level||1)*35;if(s.gold<p){message('Không đủ vàng.');return}s.gold-=p;b.level=(b.level||1)+1;xp(25);save();showBuilding(b)};$('collect').onclick=()=>{if(!y){message('Công trình này không có sản lượng trực tiếp.');return}Object.entries(y).forEach(([k,v])=>s[k]+=v*(b.level||1));save();message('Đã thu hoạch tài nguyên!')}}
